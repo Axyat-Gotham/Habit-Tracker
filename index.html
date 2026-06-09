@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Habit Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --green: #16a34a;
+    --green-600: #15803d;
+    --green-700: #166534;
+    --green-900: #14532d;
+    --green-tint: #dcfce7;
+    --green-soft: #ecfdf5;
+    --bg: #f6faf7;
+    --card: #ffffff;
+    --ink: #14241b;
+    --muted: #6b8378;
+    --line: #e6efe9;
+    --amber: #f59e0b;
+    --amber-soft: #fef3c7;
+    --shadow: 0 1px 2px rgba(20,83,45,.04), 0 8px 24px rgba(20,83,45,.06);
+    --shadow-lg: 0 10px 40px rgba(20,83,45,.12);
+    --radius: 20px;
+    --radius-sm: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, .display { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+  button { font-family: inherit; cursor: pointer; border: none; }
+  input, select, textarea { font-family: inherit; }
+
+  /* ---------- Logo ---------- */
+  .logo { display: inline-flex; align-items: center; gap: 10px; }
+  .logo svg { width: 34px; height: 34px; flex: none; }
+  .logo .wordmark { font-family: 'Plus Jakarta Sans'; font-weight: 800; font-size: 19px; letter-spacing: -.02em; color: var(--green-900); }
+
+  /* ---------- Onboarding ---------- */
+  .onboard-wrap {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+    background:
+      radial-gradient(900px 500px at 100% -10%, #d6f5e2 0%, transparent 55%),
+      radial-gradient(700px 500px at -10% 110%, #e3f8ec 0%, transparent 50%),
+      var(--bg);
+  }
+
+  .onboard-card {
+    width: 100%;
+    max-width: 1020px;
+    background: var(--card);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    display: flex;
+    min-height: 600px;
+  }
+
+  .onboard-head {
+    flex: 0 0 380px;
+    padding: 44px 40px;
+    background: linear-gradient(160deg, var(--green) 0%, var(--green-700) 100%);
+    color: #fff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .onboard-head .logo .wordmark { color: #fff; }
+  .onboard-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin-top: 28px; line-height: 1.2; }
+  .onboard-head p { color: #d9f7e4; font-size: 15.5px; margin-top: 12px; }
+  .onboard-head .head-foot { margin-top: auto; }
+  .step-dots { display: flex; gap: 6px; margin-bottom: 14px; }
+  .step-dots span { height: 5px; border-radius: 99px; background: rgba(255,255,255,.3); flex: 1; transition: background .3s; }
+  .step-dots span.active { background: #fff; }
+  .step-count { font-size: 13px; color: #c7f3d8; font-weight: 600; }
+
+  .onboard-body { flex: 1; padding: 44px 48px; display: flex; flex-direction: column; justify-content: center; }
+  @media (max-width: 760px) {
+    .onboard-card { flex-direction: column; min-height: 0; max-width: 560px; }
+    .onboard-head { flex: none; padding: 30px 30px 24px; }
+    .onboard-head h1 { font-size: 24px; margin-top: 16px; }
+    .onboard-head .head-foot { margin-top: 20px; }
+    .onboard-body { padding: 28px 30px 32px; }
+  }
+  .step { display: none; animation: fade .35s ease; }
+  .step.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .step-title { font-size: 13px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+  .step-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 7px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--ink);
+    background: #fbfdfb;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px var(--green-tint);
+    background: #fff;
+  }
+  .field label .req { color: #ef4444; margin-left: 2px; }
+  .field.invalid input, .field.invalid select, .field.invalid textarea {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 4px #fee2e2;
+    background: #fff;
+  }
+  .field .err { display: none; font-size: 12.5px; color: #dc2626; font-weight: 600; margin-top: 6px; }
+  .field.invalid .err { display: block; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .level-picker { display: grid; gap: 10px; }
+  .level-opt {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all .15s;
+    background: #fbfdfb;
+  }
+  .level-opt:hover { border-color: #bfe6cd; }
+  .level-opt.sel { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 0 4px var(--green-tint); }
+  .level-opt .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; flex: none; }
+  .level-opt .meta strong { display: block; font-family: 'Plus Jakarta Sans'; font-weight: 700; font-size: 15px; }
+  .level-opt .meta span { font-size: 13px; color: var(--muted); }
+  .lv-beginner .ic { background: var(--green-tint); }
+  .lv-semipro .ic { background: #cffafe; }
+  .lv-legendary .ic { background: var(--amber-soft); }
+
+  .onboard-actions { display: flex; gap: 12px; margin-top: 22px; }
+  .btn {
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 13px 22px;
+    transition: transform .08s, box-shadow .15s, background .15s;
+    font-family: 'Plus Jakarta Sans';
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--green); color: #fff; box-shadow: 0 6px 16px rgba(22,163,74,.28); flex: 1; }
+  .btn-primary:hover { background: var(--green-600); }
+  .btn-ghost { background: var(--green-soft); color: var(--green-700); }
+  .btn-ghost:hover { background: var(--green-tint); }
+  .micro { font-size: 13px; color: var(--muted); margin-top: 14px; text-align: center; }
+
+  /* ---------- App shell ---------- */
+  .app { display: none; max-width: 1320px; margin: 0 auto; padding: 0 28px 60px; }
+  .app.show { display: block; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(246,250,247,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    margin: 0 -28px 26px;
+    padding: 16px 28px;
+  }
+  .topbar-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--green-900); display: flex; align-items: center; gap: 9px; }
+  .topbar h1 svg { width: 28px; height: 28px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 99px;
+    font-size: 13px; font-weight: 600;
+    background: #fff; border: 1px solid var(--line); color: var(--muted);
+  }
+  .chip .dot { width: 8px; height: 8px; border-radius: 99px; }
+  .badge-level {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: 99px; font-size: 13px; font-weight: 700;
+    font-family: 'Plus Jakarta Sans';
+  }
+  .badge-Beginner { background: var(--green-tint); color: var(--green-700); }
+  .badge-Semi-Pro { background: #cffafe; color: #0e7490; }
+  .badge-Legendary { background: linear-gradient(135deg,#fde68a,#fbbf24); color: #92400e; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 12px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); transition: .15s; }
+  .icon-btn:hover { color: var(--green); border-color: #bfe6cd; }
+
+  /* ---------- Grid + cards ---------- */
+  .hero-line { font-family: 'Plus Jakarta Sans'; font-weight: 800; font-size: 24px; letter-spacing: -.02em; margin-bottom: 4px; }
+  .hero-sub { color: var(--muted); margin-bottom: 22px; }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+  }
+  .card h3 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .card .sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  .col-3 { grid-column: span 3; }
+  .col-4 { grid-column: span 4; }
+  .col-5 { grid-column: span 5; }
+  .col-6 { grid-column: span 6; }
+  .col-7 { grid-column: span 7; }
+  .col-8 { grid-column: span 8; }
+  .col-12 { grid-column: span 12; }
+
+  /* progress ring */
+  .ring-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 0; }
+  .ring { position: relative; width: 150px; height: 150px; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .pct { position: absolute; inset: 0; display: grid; place-items: center; flex-direction: column; }
+  .ring .pct b { font-family: 'Plus Jakarta Sans'; font-size: 34px; font-weight: 800; line-height: 1; color: var(--green-900); }
+  .ring .pct small { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .ring-foot { font-size: 13px; color: var(--muted); text-align: center; }
+
+  /* checklist */
+  .check-item {
+    display: flex; align-items: center; gap: 13px;
+    padding: 13px 14px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line); background: #fbfdfb;
+    cursor: pointer; transition: all .15s; margin-bottom: 9px;
+  }
+  .check-item:hover { border-color: #bfe6cd; }
+  .check-item.done { background: var(--green-soft); border-color: var(--green-tint); }
+  .check-box {
+    width: 24px; height: 24px; border-radius: 8px; flex: none;
+    border: 2px solid #cdddd4; background: #fff;
+    display: grid; place-items: center; transition: all .15s;
+  }
+  .check-item.done .check-box { background: var(--green); border-color: var(--green); }
+  .check-box svg { width: 14px; height: 14px; color: #fff; opacity: 0; transform: scale(.5); transition: .15s; }
+  .check-item.done .check-box svg { opacity: 1; transform: scale(1); }
+  .check-item .lbl { font-weight: 600; font-size: 14.5px; flex: 1; }
+  .check-item .emoji { font-size: 18px; }
+  .check-item.done .lbl { color: var(--green-700); }
+
+  /* streak */
+  .streak-big { display: flex; align-items: center; gap: 16px; }
+  .streak-flame { font-size: 46px; }
+  .streak-num { font-family: 'Plus Jakarta Sans'; font-size: 42px; font-weight: 800; line-height: 1; color: var(--green-900); }
+  .streak-label { font-size: 13px; color: var(--muted); }
+  .week-dots { display: flex; gap: 7px; margin-top: 16px; }
+  .week-dots .d { flex: 1; text-align: center; }
+  .week-dots .d .dd { width: 100%; aspect-ratio: 1; max-width: 34px; margin: 0 auto 5px; border-radius: 10px; background: #eef4f0; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .week-dots .d.hit .dd { background: var(--green); color: #fff; }
+  .week-dots .d.today .dd { box-shadow: 0 0 0 2px var(--green); }
+  .week-dots .d small { font-size: 10px; color: var(--muted); }
+
+  /* level progress */
+  .bar { height: 12px; border-radius: 99px; background: #eef4f0; overflow: hidden; margin: 12px 0 8px; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green), var(--green-600)); transition: width .5s ease; }
+  .level-foot { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+
+  /* weekly score mini chart */
+  .spark { display: flex; align-items: flex-end; gap: 8px; height: 90px; margin-top: 6px; }
+  .spark .b { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .spark .b i { width: 100%; max-width: 30px; border-radius: 8px 8px 4px 4px; background: var(--green-tint); transition: height .4s; min-height: 4px; }
+  .spark .b.cur i { background: var(--green); }
+  .spark .b span { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  /* notifications list */
+  .notif-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .notif-row:last-child { border-bottom: none; }
+  .notif-time { font-family: 'Plus Jakarta Sans'; font-weight: 800; font-size: 15px; color: var(--green-900); width: 64px; flex: none; }
+  .notif-msg { flex: 1; }
+  .notif-msg strong { display: block; font-size: 14px; font-weight: 700; }
+  .notif-msg span { font-size: 12.5px; color: var(--muted); }
+  .notif-status { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; background: var(--green-tint); color: var(--green-700); }
+  .notif-status.off { background: #fee2e2; color: #b91c1c; }
+
+  /* suggestions */
+  .sugg-item { display: flex; gap: 11px; padding: 11px 0; align-items: flex-start; }
+  .sugg-item .n { width: 24px; height: 24px; border-radius: 8px; background: var(--green-soft); color: var(--green); font-weight: 700; font-size: 12px; display: grid; place-items: center; flex: none; font-family: 'Plus Jakarta Sans'; }
+  .sugg-item p { font-size: 14px; }
+
+  /* notes */
+  .notes-area { width: 100%; min-height: 110px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 13px; font-size: 14.5px; resize: vertical; background: #fbfdfb; color: var(--ink); }
+  .notes-area:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px var(--green-tint); background: #fff; }
+  .save-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .save-state { font-size: 13px; color: var(--green-600); font-weight: 600; opacity: 0; transition: opacity .3s; }
+  .save-state.show { opacity: 1; }
+
+  /* modal */
+  .modal-back { position: fixed; inset: 0; background: rgba(20,36,27,.4); backdrop-filter: blur(3px); z-index: 100; display: none; place-items: center; padding: 20px; }
+  .modal-back.show { display: grid; animation: fade .2s; }
+  .modal { background: #fff; border-radius: 24px; max-width: 460px; width: 100%; box-shadow: var(--shadow-lg); max-height: 88vh; overflow-y: auto; }
+  .modal-head { padding: 22px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff; }
+  .modal-head h3 { font-size: 18px; font-weight: 800; }
+  .modal-body { padding: 22px 24px; }
+  .info-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: var(--muted); }
+  .info-row .v { font-weight: 600; text-align: right; }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--green-900); color: #fff; padding: 13px 20px; border-radius: 14px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg); z-index: 200; opacity: 0; transition: .3s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .help { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .help code { background: var(--green-soft); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+  a { color: var(--green-600); }
+
+  @media (max-width: 860px) {
+    .col-3, .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+    .row2 { grid-template-columns: 1fr; }
+    .topbar h1 { font-size: 15px; }
+    .chip span.hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ ONBOARDING ============ -->
+<div class="onboard-wrap" id="onboard">
+  <div class="onboard-card">
+    <div class="onboard-head">
+      <div class="logo">
+        <!-- dumbbell logo (white on green) -->
+        <svg viewBox="0 0 48 48" fill="none">
+          <rect x="3" y="18" width="6" height="12" rx="2" fill="#fff"/>
+          <rect x="9" y="14" width="6" height="20" rx="2" fill="#fff"/>
+          <rect x="33" y="14" width="6" height="20" rx="2" fill="#fff"/>
+          <rect x="39" y="18" width="6" height="12" rx="2" fill="#fff"/>
+          <rect x="15" y="21" width="18" height="6" rx="3" fill="#fff"/>
+        </svg>
+        <span class="wordmark">Habit Tracker</span>
+      </div>
+      <h1>Let's build your routine.</h1>
+      <p>Small habits. Big identity shift. Tell us where you are now, and where you want to go.</p>
+      <div class="head-foot">
+        <div class="step-dots">
+          <span class="active"></span><span></span><span></span>
+        </div>
+        <div class="step-count" id="stepCount">Step 1 of 3</div>
+      </div>
+    </div>
+
+    <div class="onboard-body">
+      <!-- step 1 -->
+      <div class="step active" data-step="1">
+        <div class="step-title">Get started</div>
+        <div class="step-sub">Who's building these habits?</div>
+        <div class="field">
+          <label>Full name<span class="req">*</span></label>
+          <input id="f-name" placeholder="e.g. Omar" />
+          <div class="err">Please enter your name.</div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Date of birth<span class="req">*</span></label>
+            <input id="f-dob" type="date" />
+            <div class="err">Please add your date of birth.</div>
+          </div>
+          <div class="field">
+            <label>Email<span class="req">*</span></label>
+            <input id="f-email" type="email" placeholder="you@email.com" />
+            <div class="err">Enter a valid email address.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Your current routine</label>
+          <textarea id="f-routine" placeholder="Wakes up late, studies randomly..."></textarea>
+        </div>
+        <div class="onboard-actions">
+          <button class="btn btn-primary" onclick="nextStep(2)">Continue</button>
+        </div>
+      </div>
+
+      <!-- step 2 -->
+      <div class="step" data-step="2">
+        <div class="step-title">Your goals</div>
+        <div class="step-sub">What are we changing?</div>
+        <div class="field">
+          <label>Bad habits you want to reduce<span class="req">*</span></label>
+          <textarea id="f-bad" placeholder="Scrolling too much, late nights..."></textarea>
+          <div class="err">Tell us at least one habit to reduce.</div>
+        </div>
+        <div class="field">
+          <label>New habits you want to build<span class="req">*</span></label>
+          <textarea id="f-new" placeholder="Wake up early, study daily, exercise..."></textarea>
+          <div class="err">Tell us at least one habit to build.</div>
+        </div>
+        <div class="field">
+          <label>Today's #1 priority goal<span class="req">*</span></label>
+          <input id="f-priority" placeholder="e.g. Study for 2 hours" />
+          <div class="err">Set one priority goal for today.</div>
+        </div>
+        <div class="onboard-actions">
+          <button class="btn btn-ghost" onclick="nextStep(1)">Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Continue</button>
+        </div>
+      </div>
+
+      <!-- step 3 -->
+      <div class="step" data-step="3">
+        <div class="step-title">Your schedule</div>
+        <div class="step-sub">Set your times and pick a level.</div>
+        <div class="row2">
+          <div class="field">
+            <label>Wake-up goal<span class="req">*</span></label>
+            <input id="f-wake" type="time" value="07:00" />
+            <div class="err">Set a wake-up time.</div>
+          </div>
+          <div class="field">
+            <label>Sleep goal<span class="req">*</span></label>
+            <input id="f-sleep" type="time" value="23:00" />
+            <div class="err">Set a sleep time.</div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Work / study start<span class="req">*</span></label>
+            <input id="f-work" type="time" value="09:00" />
+            <div class="err">Set a work/study time.</div>
+          </div>
+          <div class="field">
+            <label>Exercise time<span class="req">*</span></label>
+            <input id="f-exercise" type="time" value="18:00" />
+            <div class="err">Set an exercise time.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Choose your level</label>
+          <div class="level-picker" id="levelPicker">
+            <div class="level-opt lv-beginner sel" data-level="Beginner" onclick="pickLevel(this)">
+              <div class="ic">🌱</div>
+              <div class="meta"><strong>Beginner</strong><span>Just starting. Complete 3+ habits a day.</span></div>
+            </div>
+            <div class="level-opt lv-semipro" data-level="Semi-Pro" onclick="pickLevel(this)">
+              <div class="ic">⚡</div>
+              <div class="meta"><strong>Semi-Pro</strong><span>Getting disciplined. 5+ habits, 7-day streak.</span></div>
+            </div>
+            <div class="level-opt lv-legendary" data-level="Legendary" onclick="pickLevel(this)">
+              <div class="ic">🔥</div>
+              <div class="meta"><strong>Legendary</strong><span>High performer. 7+ habits, 30-day streak.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="onboard-actions">
+          <button class="btn btn-ghost" onclick="nextStep(2)">Back</button>
+          <button class="btn btn-primary" onclick="finishOnboarding()">Start Tracking</button>
+        </div>
+        <p class="micro">Your data stays in your browser. Connect a Google Sheet anytime in Settings.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <h1>
+        <svg viewBox="0 0 48 48" fill="none">
+          <rect x="3" y="18" width="6" height="12" rx="2" fill="#16a34a"/>
+          <rect x="9" y="14" width="6" height="20" rx="2" fill="#15803d"/>
+          <rect x="33" y="14" width="6" height="20" rx="2" fill="#15803d"/>
+          <rect x="39" y="18" width="6" height="12" rx="2" fill="#16a34a"/>
+          <rect x="15" y="21" width="18" height="6" rx="3" fill="#16a34a"/>
+        </svg>
+        <span id="topName">Habit Tracker</span>
+      </h1>
+      <div class="topbar-right">
+        <span class="chip" id="dateChip"></span>
+        <span class="badge-level" id="levelBadge">Beginner</span>
+        <button class="chip" id="notifChip" onclick="enableNotifications()">
+          <span class="dot" style="background:#f59e0b"></span><span class="hide-sm">Notify</span>
+        </button>
+        <button class="icon-btn" onclick="openModal('settingsModal')" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn" onclick="openModal('profileModal')" title="Profile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-line" id="heroLine">Today is a clean slate.</div>
+  <div class="hero-sub" id="heroSub">Your next win is waiting. Check in. Level up. Repeat.</div>
+
+  <div class="grid">
+    <!-- Today's Progress -->
+    <div class="card col-4">
+      <h3>📊 Today's Progress</h3>
+      <div class="ring-wrap">
+        <div class="ring">
+          <svg width="150" height="150">
+            <circle cx="75" cy="75" r="64" stroke="#eef4f0" stroke-width="14" fill="none"/>
+            <circle id="ringFill" cx="75" cy="75" r="64" stroke="#16a34a" stroke-width="14" fill="none"
+              stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/>
+          </svg>
+          <div class="pct">
+            <b id="ringPct">0%</b>
+            <small id="ringCount">0 of 8 habits</small>
+          </div>
+        </div>
+        <div class="ring-foot" id="ringMsg">Consistency beats intensity.</div>
+      </div>
+    </div>
+
+    <!-- Daily Checklist -->
+    <div class="card col-5">
+      <h3>✅ Daily Habit Checklist</h3>
+      <div class="sub">Tap to check in. Each habit is one point.</div>
+      <div id="checklist"></div>
+    </div>
+
+    <!-- Streak + Week -->
+    <div class="card col-3">
+      <h3>🔥 Current Streak</h3>
+      <div class="sub">Days hitting your level goal.</div>
+      <div class="streak-big">
+        <div class="streak-flame">🔥</div>
+        <div>
+          <div class="streak-num" id="streakNum">0</div>
+          <div class="streak-label">day streak</div>
+        </div>
+      </div>
+      <div class="week-dots" id="weekDots"></div>
+    </div>
+
+    <!-- Level Progress -->
+    <div class="card col-4">
+      <h3>🏆 Level Progress</h3>
+      <div class="sub" id="levelSub">Climbing toward the next tier.</div>
+      <div class="bar"><i id="levelBar" style="width:0%"></i></div>
+      <div class="level-foot">
+        <span id="levelNow">Beginner</span>
+        <span id="levelNext">→ Semi-Pro</span>
+      </div>
+    </div>
+
+    <!-- Weekly Score -->
+    <div class="card col-4">
+      <h3>📈 Weekly Score</h3>
+      <div class="sub">Average completion, last 7 days: <strong id="weekAvg">0%</strong></div>
+      <div class="spark" id="spark"></div>
+    </div>
+
+    <!-- Upcoming Notifications -->
+    <div class="card col-4">
+      <h3>🔔 Upcoming Reminders</h3>
+      <div class="sub">Browser notifications at your set times.</div>
+      <div id="notifList"></div>
+    </div>
+
+    <!-- Habit Suggestions -->
+    <div class="card col-6">
+      <h3>💡 Habit Suggestions <span id="suggLevel" style="font-weight:600;color:var(--muted);font-size:13px"></span></h3>
+      <div class="sub">Built on Atomic Habits: make them obvious, attractive, easy, satisfying.</div>
+      <div id="suggList"></div>
+    </div>
+
+    <!-- Notes -->
+    <div class="card col-6">
+      <h3>📝 Daily Reflection</h3>
+      <div class="sub">One honest line about today.</div>
+      <textarea class="notes-area" id="notesArea" placeholder="Good day but got distracted at night..."></textarea>
+      <div class="save-row">
+        <button class="btn btn-primary" style="flex:none" onclick="saveCheckin(true)">Complete Check-in</button>
+        <span class="save-state" id="saveState">Saved ✓</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-back" id="profileModal" onclick="closeOnBack(event,'profileModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Your Profile</h3>
+      <button class="icon-btn" onclick="closeModal('profileModal')">✕</button>
+    </div>
+    <div class="modal-body" id="profileBody"></div>
+  </div>
+</div>
+
+<div class="modal-back" id="settingsModal" onclick="closeOnBack(event,'settingsModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Settings</h3>
+      <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Google Apps Script Web App URL</label>
+        <input id="setUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="help">Paste your deployed Apps Script URL to save check-ins to your <code>Habit Tracker</code> sheet. Leave blank to keep data in this browser only.</div>
+      </div>
+      <div class="field">
+        <label>Reminder times</label>
+        <div class="row2">
+          <input id="setWake" type="time" />
+          <input id="setWork" type="time" />
+        </div>
+        <div class="row2" style="margin-top:10px">
+          <input id="setExercise" type="time" />
+          <input id="setSleep" type="time" />
+        </div>
+        <div class="help">Wake · Work · Exercise · Sleep</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:6px" onclick="saveSettings()">Update Schedule</button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="resetApp()">Reset all data</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Habit Tracker — single file app
+   Storage: localStorage (primary) + optional Google Apps Script
+   ============================================================ */
+
+const KEY = 'habitTracker.v1';
+const HABITS = [
+  { id:'wakeUp',        label:'Wake up on time',  emoji:'⏰' },
+  { id:'morningRoutine',label:'Morning routine',  emoji:'🧹' },
+  { id:'deepWork',      label:'Deep work / study',emoji:'📚' },
+  { id:'exercise',      label:'Exercise',         emoji:'💪' },
+  { id:'reading',       label:'Reading',          emoji:'📖' },
+  { id:'hydration',     label:'Hydration',        emoji:'💧' },
+  { id:'noBadHabit',    label:'Avoid bad habit',  emoji:'🚫' },
+  { id:'sleepOnTime',   label:'Sleep on time',    emoji:'🌙' },
+];
+
+const SUGGESTIONS = {
+  'Beginner': [
+    'Wake up within 30 minutes of your target time',
+    'Drink one glass of water right after waking',
+    'Make your bed every morning',
+    'Read 5 pages',
+    'Study or work for 25 focused minutes',
+    'Exercise for 10 minutes',
+    'Write one sentence about your day',
+    'Sleep 15 minutes earlier than usual',
+  ],
+  'Semi-Pro': [
+    'Wake up exactly on your target time',
+    'Complete one 60-minute deep work session',
+    'Exercise for 30 minutes',
+    'Read 10 pages',
+    'Avoid your single biggest distraction',
+    'Plan tomorrow before you sleep',
+    'Track your food, water, or energy',
+    'Finish your morning routine without skipping',
+  ],
+  'Legendary': [
+    'Wake up on time without snoozing',
+    'Complete two deep work blocks',
+    'Exercise for 45–60 minutes',
+    'Read 20 pages',
+    'No social media before work',
+    'Run a full daily review',
+    'Sleep on time, every time',
+    'Protect your 30+ day streak',
+  ],
+};
+
+const LEVELS = {
+  'Beginner':  { min:3, next:'Semi-Pro',  streakGoal:7,  emoji:'🌱' },
+  'Semi-Pro':  { min:5, next:'Legendary', streakGoal:30, emoji:'⚡' },
+  'Legendary': { min:7, next:null,        streakGoal:60, emoji:'🔥' },
+};
+
+let state = { profile:null, checkins:{}, settings:{ url:'' } };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function load(){ try{ const r=localStorage.getItem(KEY); if(r) state=JSON.parse(r);}catch(e){} }
+function persist(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
+
+/* ---------- onboarding ---------- */
+let chosenLevel = 'Beginner';
+let currentStep = 1;
+
+function clearErrors(){ document.querySelectorAll('.field.invalid').forEach(f=>f.classList.remove('invalid')); }
+function flag(id){ const el=$('#'+id); const f=el.closest('.field'); f.classList.add('invalid'); return el; }
+function isEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+// returns true if the step's required fields are filled correctly
+function validateStep(n){
+  clearErrors();
+  let firstBad = null;
+  const need = (id, ok) => { if(!ok){ const el=flag(id); if(!firstBad) firstBad=el; } };
+
+  if(n===1){
+    need('f-name', $('#f-name').value.trim().length>0);
+    need('f-dob',  $('#f-dob').value.trim().length>0);
+    need('f-email', isEmail($('#f-email').value.trim()));
+  }
+  if(n===2){
+    need('f-bad', $('#f-bad').value.trim().length>0);
+    need('f-new', $('#f-new').value.trim().length>0);
+    need('f-priority', $('#f-priority').value.trim().length>0);
+  }
+  if(n===3){
+    need('f-wake', !!$('#f-wake').value);
+    need('f-sleep', !!$('#f-sleep').value);
+    need('f-work', !!$('#f-work').value);
+    need('f-exercise', !!$('#f-exercise').value);
+  }
+
+  if(firstBad){
+    toast('Please fill in the required fields.');
+    firstBad.focus();
+    return false;
+  }
+  return true;
+}
+
+function showStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.querySelector('.step[data-step="'+n+'"]').classList.add('active');
+  document.querySelectorAll('.step-dots span').forEach((d,i)=>d.classList.toggle('active', i<n));
+  $('#stepCount').textContent = 'Step '+n+' of 3';
+  currentStep = n;
+}
+
+function nextStep(n){
+  // only validate when moving forward, not when going Back
+  if(n > currentStep && !validateStep(currentStep)) return;
+  clearErrors();
+  showStep(n);
+}
+
+function pickLevel(el){
+  document.querySelectorAll('.level-opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  chosenLevel = el.dataset.level;
+}
+
+function finishOnboarding(){
+  // re-check every step in case the user edited and skipped back
+  for(const s of [1,2,3]){
+    if(!validateStep(s)){ showStep(s); return; }
+  }
+  const name = $('#f-name').value.trim();
+  state.profile = {
+    name,
+    dob: $('#f-dob').value,
+    email: $('#f-email').value.trim(),
+    currentRoutine: $('#f-routine').value.trim(),
+    badHabits: $('#f-bad').value.trim(),
+    newHabits: $('#f-new').value.trim(),
+    dailyPriority: $('#f-priority').value.trim(),
+    wakeTime: $('#f-wake').value,
+    sleepTime: $('#f-sleep').value,
+    workTime: $('#f-work').value,
+    exerciseTime: $('#f-exercise').value,
+    level: chosenLevel,
+  };
+  persist();
+  syncToSheet({ action:'onboardUser', ...state.profile });
+  bootApp();
+  toast('Welcome, '+name+'. Let\'s go.');
+}
+
+/* ---------- app boot ---------- */
+function bootApp(){
+  $('#onboard').style.display='none';
+  $('#app').classList.add('show');
+  const p = state.profile;
+  $('#topName').textContent = p.name + ' — Habit Tracker';
+  $('#levelBadge').textContent = p.level;
+  $('#levelBadge').className = 'badge-level badge-'+p.level;
+  const d = new Date();
+  $('#dateChip').textContent = d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  renderChecklist();
+  renderSuggestions();
+  renderNotifList();
+  renderProfile();
+  loadNotesForToday();
+  refreshStats();
+  updateNotifChip();
+  scheduleReminders();
+}
+
+/* ---------- checklist ---------- */
+function getToday(){ if(!state.checkins[todayKey()]) state.checkins[todayKey()]={notes:''}; return state.checkins[todayKey()]; }
+function renderChecklist(){
+  const t = getToday();
+  $('#checklist').innerHTML = HABITS.map(h=>`
+    <div class="check-item ${t[h.id]?'done':''}" onclick="toggleHabit('${h.id}')">
+      <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <span class="emoji">${h.emoji}</span>
+      <span class="lbl">${h.label}</span>
+    </div>`).join('');
+}
+function toggleHabit(id){
+  const t = getToday();
+  t[id] = !t[id];
+  persist();
+  renderChecklist();
+  refreshStats();
+  saveCheckin(false);
+}
+
+/* ---------- stats ---------- */
+function scoreFor(day){
+  if(!day) return 0;
+  return HABITS.reduce((n,h)=>n+(day[h.id]?1:0),0);
+}
+function refreshStats(){
+  const t = getToday();
+  const done = scoreFor(t);
+  const total = HABITS.length;
+  const pct = Math.round(done/total*100);
+
+  // ring
+  const circ = 402;
+  $('#ringFill').style.strokeDashoffset = circ - (circ*pct/100);
+  $('#ringPct').textContent = pct+'%';
+  $('#ringCount').textContent = done+' of '+total+' habits';
+  $('#ringMsg').textContent =
+    pct===100 ? 'Perfect day. That\'s the standard now.' :
+    pct>=75 ? 'Strong. Close the gap before bed.' :
+    pct>=40 ? 'Momentum building. Keep checking in.' :
+    'Today is a clean slate. Start with one.';
+
+  // streak
+  const streak = computeStreak();
+  $('#streakNum').textContent = streak;
+
+  // week dots
+  renderWeekDots();
+
+  // level progress
+  const lv = LEVELS[state.profile.level];
+  const goal = lv.streakGoal;
+  const prog = Math.min(100, Math.round(streak/goal*100));
+  $('#levelBar').style.width = prog+'%';
+  $('#levelNow').textContent = state.profile.level;
+  $('#levelNext').textContent = lv.next ? '→ '+lv.next+' ('+streak+'/'+goal+' day streak)' : 'Max level 👑';
+  $('#levelSub').textContent = lv.next
+    ? `Hit a ${goal}-day streak (${lv.min}+ habits/day) to unlock ${lv.next}.`
+    : 'You\'ve reached the top tier. Now defend it.';
+
+  // weekly
+  renderSpark();
+}
+
+function dayMeetsGoal(day){ return scoreFor(day) >= LEVELS[state.profile.level].min; }
+
+function computeStreak(){
+  let streak = 0;
+  let d = new Date();
+  // if today not yet meeting goal, start counting from yesterday so streak isn't lost mid-day
+  const tk = todayKey();
+  if(!(state.checkins[tk] && dayMeetsGoal(state.checkins[tk]))) d.setDate(d.getDate()-1);
+  for(let i=0;i<400;i++){
+    const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(state.checkins[k] && dayMeetsGoal(state.checkins[k])){ streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+function renderWeekDots(){
+  const labels=['S','M','T','W','T','F','S'];
+  let html='';
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const hit = state.checkins[k] && dayMeetsGoal(state.checkins[k]);
+    const isToday = i===0;
+    html+=`<div class="d ${hit?'hit':''} ${isToday?'today':''}">
+      <div class="dd">${hit?'✓':d.getDate()}</div>
+      <small>${labels[d.getDay()]}</small></div>`;
+  }
+  $('#weekDots').innerHTML=html;
+}
+
+function renderSpark(){
+  let html=''; let sum=0; let count=0;
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const pct = state.checkins[k] ? Math.round(scoreFor(state.checkins[k])/HABITS.length*100) : 0;
+    days.push({pct, day:['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()], cur:i===0});
+    if(state.checkins[k]){ sum+=pct; count++; }
+  }
+  days.forEach(d=>{
+    html+=`<div class="b ${d.cur?'cur':''}"><i style="height:${Math.max(4,d.pct)}%"></i><span>${d.day}</span></div>`;
+  });
+  $('#spark').innerHTML=html;
+  $('#weekAvg').textContent = (count?Math.round(sum/count):0)+'%';
+}
+
+/* ---------- suggestions ---------- */
+function renderSuggestions(){
+  const lv = state.profile.level;
+  $('#suggLevel').textContent = '· '+lv;
+  $('#suggList').innerHTML = SUGGESTIONS[lv].map((s,i)=>`
+    <div class="sugg-item"><div class="n">${i+1}</div><p>${s}</p></div>`).join('');
+}
+
+/* ---------- notifications ---------- */
+function notifConfig(){
+  const p=state.profile;
+  return [
+    { id:'wake', time:p.wakeTime, title:'Good morning, '+p.name, body:'Time to wake up and start your day strong.' },
+    { id:'work', time:p.workTime, title:'Focus time', body:'Your focus block starts now. One clean block is all you need.' },
+    { id:'exercise', time:p.exerciseTime, title:'Training time', body:'Time to train. Small wins count. Don\'t negotiate with laziness.' },
+    { id:'sleep', time:p.sleepTime, title:'Wind down', body:'Start winding down. Tomorrow\'s discipline starts tonight.' },
+  ];
+}
+function renderNotifList(){
+  const on = Notification.permission==='granted';
+  $('#notifList').innerHTML = notifConfig().map(n=>`
+    <div class="notif-row">
+      <div class="notif-time">${fmt12(n.time)}</div>
+      <div class="notif-msg"><strong>${n.title.replace(', '+state.profile.name,'')}</strong><span>${n.body}</span></div>
+      <span class="notif-status ${on?'':'off'}">${on?'Active':'Off'}</span>
+    </div>`).join('');
+}
+function fmt12(t){ if(!t) return '--'; let [h,m]=t.split(':').map(Number); const ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+String(m).padStart(2,'0')+' '+ap; }
+
+function enableNotifications(){
+  if(!('Notification' in window)){ toast('This browser does not support notifications'); return; }
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){ toast('Reminders enabled'); scheduleReminders(); new Notification('Habit Tracker',{body:'Reminders are on. Your next win is waiting.'}); }
+    else toast('Reminders blocked. Enable them in your browser.');
+    updateNotifChip(); renderNotifList();
+  });
+}
+function updateNotifChip(){
+  const on = ('Notification' in window) && Notification.permission==='granted';
+  const chip=$('#notifChip');
+  chip.querySelector('.dot').style.background = on?'#16a34a':'#f59e0b';
+  chip.lastChild.textContent = on?'On':'Notify';
+}
+
+let timers=[];
+function scheduleReminders(){
+  timers.forEach(t=>clearTimeout(t)); timers=[];
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  notifConfig().forEach(n=>{
+    if(!n.time) return;
+    const [h,m]=n.time.split(':').map(Number);
+    const now=new Date(); const fire=new Date();
+    fire.setHours(h,m,0,0);
+    if(fire<=now) fire.setDate(fire.getDate()+1);
+    const ms=fire-now;
+    if(ms < 2147483647){ // setTimeout max ~24.8 days
+      timers.push(setTimeout(()=>{
+        new Notification(n.title,{body:n.body});
+        scheduleReminders(); // reschedule next day
+      }, ms));
+    }
+  });
+}
+
+/* ---------- notes + save ---------- */
+function loadNotesForToday(){ $('#notesArea').value = getToday().notes||''; }
+function saveCheckin(showState){
+  const t=getToday();
+  t.notes = $('#notesArea').value;
+  persist();
+  if(showState){
+    const s=$('#saveState'); s.classList.add('show'); setTimeout(()=>s.classList.remove('show'),2000);
+    toast('Check-in saved');
+  }
+  // push to sheet
+  const payload={ action:'dailyCheckin', name:state.profile.name, date:todayKey(), notes:t.notes };
+  HABITS.forEach(h=>payload[h.id]=!!t[h.id]);
+  syncToSheet(payload);
+}
+
+/* ---------- profile + settings modals ---------- */
+function renderProfile(){
+  const p=state.profile;
+  $('#profileBody').innerHTML = `
+    ${row('Name',p.name)} ${row('Date of birth',p.dob||'—')} ${row('Email',p.email||'—')}
+    ${row('Level',p.level)} ${row('Current routine',p.currentRoutine||'—')}
+    ${row('Bad habits to reduce',p.badHabits||'—')} ${row('New habits to build',p.newHabits||'—')}
+    ${row('Daily priority',p.dailyPriority||'—')}
+    ${row('Wake-up goal',fmt12(p.wakeTime))} ${row('Sleep goal',fmt12(p.sleepTime))}
+    ${row('Work / study start',fmt12(p.workTime))} ${row('Exercise time',fmt12(p.exerciseTime))}`;
+}
+function row(k,v){ return `<div class="info-row"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
+
+function openModal(id){
+  if(id==='settingsModal'){
+    $('#setUrl').value = state.settings.url||'';
+    $('#setWake').value = state.profile.wakeTime;
+    $('#setWork').value = state.profile.workTime;
+    $('#setExercise').value = state.profile.exerciseTime;
+    $('#setSleep').value = state.profile.sleepTime;
+  }
+  $('#'+id).classList.add('show');
+}
+function closeModal(id){ $('#'+id).classList.remove('show'); }
+function closeOnBack(e,id){ if(e.target.id===id) closeModal(id); }
+
+function saveSettings(){
+  state.settings.url = $('#setUrl').value.trim();
+  state.profile.wakeTime = $('#setWake').value;
+  state.profile.workTime = $('#setWork').value;
+  state.profile.exerciseTime = $('#setExercise').value;
+  state.profile.sleepTime = $('#setSleep').value;
+  persist();
+  renderNotifList(); scheduleReminders();
+  closeModal('settingsModal');
+  toast('Schedule updated');
+  // re-sync profile times to sheet
+  syncToSheet({ action:'onboardUser', ...state.profile });
+}
+
+function resetApp(){
+  if(confirm('Delete all local data and start over?')){
+    localStorage.removeItem(KEY);
+    location.reload();
+  }
+}
+
+/* ---------- google sheet sync (optional) ---------- */
+function syncToSheet(payload){
+  const url = state.settings && state.settings.url;
+  if(!url) return; // local-only mode
+  // no-cors keeps it simple for GitHub Pages -> Apps Script (response not readable, fire-and-forget)
+  fetch(url, {
+    method:'POST',
+    mode:'no-cors',
+    headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).catch(()=>{});
+}
+
+/* ---------- init ---------- */
+load();
+if(state.profile){ bootApp(); }
+else { $('#onboard').style.display='grid'; }
+
+// clear a field's error state as soon as the user edits it
+document.querySelectorAll('#onboard input, #onboard textarea').forEach(el=>{
+  el.addEventListener('input', ()=>{ const f=el.closest('.field'); if(f) f.classList.remove('invalid'); });
+});
+
+// keep reminders alive if tab stays open across midnight
+setInterval(()=>{ const c=$('#dateChip'); if(c){ const d=new Date(); c.textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}); } }, 60000);
+</script>
+</body>
+</html>
